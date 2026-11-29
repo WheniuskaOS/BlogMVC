@@ -22,6 +22,13 @@
 
 </div>
 
+@if (TempData["SuccessMessage"] is string message)
+{
+    <div class="alert alert-success" role="alert">
+        @message
+    </div>
+}
+
 <div class="card shadow-sm border-0">
     <div class="card-body">
 
@@ -67,7 +74,7 @@
                                         Düzenle
                                     </a>
 
-                                    <a asp-area=""
+                                    <a asp-area="Admin"
                                        asp-controller="Posts"
                                        asp-action="Delete"
                                        asp-route-id="@post.Id"
