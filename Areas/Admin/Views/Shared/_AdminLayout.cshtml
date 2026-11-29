@@ -64,6 +64,25 @@
             padding: 30px;
         }
 
+        .admin-logout {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: 0;
+            color: #dbe4f0;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .admin-logout:hover {
+            background: #304563;
+            color: white;
+        }
+
         @@media (max-width: 768px) {
             .admin-shell {
                 flex-direction: column;
@@ -114,6 +133,17 @@
                asp-action="Index">
                 Siteye Dön
             </a>
+
+            <form asp-area=""
+                  asp-controller="Account"
+                  asp-action="Logout"
+                  method="post">
+
+                <button type="submit" class="admin-logout">
+                    Çıkış Yap
+                </button>
+                
+            </form>
 
         </aside>
         
