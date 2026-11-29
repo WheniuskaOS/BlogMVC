@@ -1,4 +1,5 @@
 using BlogMVC.Data;
+using BlogMVC.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,6 +7,17 @@ var builder = WebApplication.CreateBuilder(args);
 
 // MVC servislerini ekle
 builder.Services.AddControllersWithViews();
+
+// E-posta ayarlarını yapılandır
+builder.Services.Configure<EmailSettings>(
+    builder.Configuration.GetSection("EmailSettings")
+);
+
+// E-posta gönderim servisini kaydet
+builder.Services.AddTransient<
+    IAppEmailSender,
+    SmtpEmailSender
+>();
 
 // SQL Server bağlantı bilgisini al
 var connectionString = builder.Configuration
@@ -34,10 +46,11 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
     options.Lockout.DefaultLockoutTimeSpan =
         TimeSpan.FromMinutes(15);
     
-    // E-posta doğrulaması gerektirmiyoruz
-    // Admin hesabını kendimiz oluşturacağız
-    options.SignIn.RequireConfirmedAccount = false;
+    // E-posta doğrulaması zorunlu
+    options.SignIn.RequireConfirmedEmail = true;
 
+    // Hesap onayını ayrıca e-posta doğrulaması üzerinden yönetiyoruz
+    options.SignIn.RequireConfirmedAccount = false;
 })
 .AddEntityFrameworkStores<BlogDbContext>()
 .AddDefaultTokenProviders();

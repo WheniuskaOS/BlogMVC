@@ -17,7 +17,6 @@ public static class IdentitySeeder
         var adminPassword =
             configuration["AdminAccount:Password"];
         
-        // Bilgiler eksikse uygulamayı başlatma
         if (string.IsNullOrWhiteSpace(adminEmail) ||
             string.IsNullOrWhiteSpace(adminPassword))
         {
@@ -33,13 +32,31 @@ public static class IdentitySeeder
         var userManager =
             serviceProvider.GetRequiredService<UserManager<IdentityUser>>();
         
-        const string roleName = "Admin";
+        const string adminRoleName = "Admin";
+        const string memberRoleName = "Member";
 
-        // ADMIN ROLÜNÜ OLUŞTUR
-        if (!await roleManager.RoleExistsAsync(roleName))
+        // MEMBER ROLÜNÜ OLUŞTUR
+        if (!await roleManager.RoleExistsAsync(memberRoleName))
         {
             var roleResult = await roleManager.CreateAsync(
-                new IdentityRole(roleName)
+                new IdentityRole(memberRoleName)
+            );
+
+            if (!roleResult.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    "Member rolü oluşturulamadı: " +
+                    string.Join("; ",
+                        roleResult.Errors.Select(e => e.Description))
+                );
+            }
+        }
+
+        // ADMIN ROLÜNÜ OLUŞTUR
+        if (!await roleManager.RoleExistsAsync(adminRoleName))
+        {
+            var roleResult = await roleManager.CreateAsync(
+                new IdentityRole(adminRoleName)
             );
 
             if (!roleResult.Succeeded)
@@ -62,7 +79,8 @@ public static class IdentitySeeder
             adminUser = new IdentityUser
             {
                 UserName = adminEmail,
-                Email = adminEmail
+                Email = adminEmail,
+                EmailConfirmed = true
             };
 
             var userResult = await userManager.CreateAsync(
@@ -80,13 +98,31 @@ public static class IdentitySeeder
             }
         }
 
+        // ADMIN E-POSTA DOĞRULAMASI
+        if (!adminUser.EmailConfirmed)
+        {
+            adminUser.EmailConfirmed = true;
+
+            var updateResult =
+                await userManager.UpdateAsync(adminUser);
+            
+            if (!updateResult.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    "Admin e-posta doğrulaması güncellenemedi: " +
+                    string.Join("; ",
+                        updateResult.Errors.Select(e => e.Description))
+                );
+            }
+        }
+
         // ADMIN ROLÜNE ATA
         if (!await userManager.IsInRoleAsync(
-            adminUser, roleName))
+            adminUser, adminRoleName))
         {
             var assignmentResult =
                 await userManager.AddToRoleAsync(
-                    adminUser, roleName
+                    adminUser, adminRoleName
                 );
             
             if (!assignmentResult.Succeeded)
@@ -100,7 +136,7 @@ public static class IdentitySeeder
         }
 
         Console.WriteLine(
-            "Admin hesabı ve Admin rolü hazır."
+            "Admin hesabı, Admin rolü ve Member rolü hazır."
         );
     }
 }
