@@ -62,4 +62,63 @@ public class PostsController : Controller
 
         return RedirectToAction(nameof(Index));
     }
+
+    // GET: /Admin/Posts/Edit/1
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var post = await _context.BlogPosts
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Id == id);
+        
+        if (post == null)
+        {
+            return NotFound();
+        }
+
+        var model = new EditPostViewModel
+        {
+            Id = post.Id,
+            Title = post.Title,
+            Summary = post.Summary,
+            Content = post.Content
+        };
+
+        return View(model);
+    }
+
+    // POST: /Admin/Posts/Edit/1
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(
+        [FromRoute] int id,
+        EditPostViewModel model)
+    {
+        if (id != model.Id)
+        {
+            return BadRequest();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var post = await _context.BlogPosts.FindAsync(id);
+
+        if (post == null)
+        {
+            return NotFound();
+        }
+
+        post.Title = model.Title.Trim();
+        post.Summary = model.Summary.Trim();
+        post.Content = model.Content.Trim();
+
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = "Blog yazısı başarıyla güncellendi.";
+
+        return RedirectToAction(nameof(Index));
+    }
 }
