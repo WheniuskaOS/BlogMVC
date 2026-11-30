@@ -1,0 +1,149 @@
+@model BlogMVC.Models.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Üye Ol";
+}
+
+<div class="container mt-5 mb-5">
+
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+
+            <!-- SAYFA BAŞLIĞI -->
+            <div class="text-center mb-4">
+
+                <h1 class="fw-bold">
+                    BlogMVC
+                </h1>
+
+                <p class="text-muted">
+                    BlogMVC ailesine katılın.
+                </p>
+
+            </div>
+
+            <!-- KAYIT KARTI -->
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body p-4">
+
+                    <h4 class="fw-bold mb-4">
+                        Yeni Üyelik Oluştur
+                    </h4>
+
+                    <form asp-area=""
+                          asp-controller="Account"
+                          asp-action="Register"
+                          method="post">
+
+                        <!-- GENEL HATA MESAJLARI -->
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3">
+                        </div>
+
+                        <!-- E-POSTA -->
+                        <div class="mb-3">
+
+                            <label asp-for="Email"
+                                   class="form-label fw-bold">
+                            </label>
+
+                            <input asp-for="Email"
+                                   type="email"
+                                   class="form-control"
+                                   placeholder="E-posta adresinizi girin"
+                                   autocomplete="email" />
+                            
+                            <span asp-validation-for="Email"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- PAROLA -->
+                        <div class="mb-3">
+
+                            <label asp-for="Password"
+                                   class="form-label fw-bold">
+                            </label>
+
+                            <input asp-for="Password"
+                                   class="form-control"
+                                   placeholder="En az 12 karakter"
+                                   autocomplete="new-password" />
+                            
+                            <span asp-validation-for="Password"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- PAROLA TEKRAR -->
+                        <div class="mb-4">
+
+                            <label asp-for="ConfirmPassword"
+                                   class="form-label fw-bold">
+                            </label>
+
+                            <input asp-for="ConfirmPassword"
+                                   class="form-control"
+                                   placeholder="Parolanızı tekrar girin"
+                                   autocomplete="new-password" />
+                            
+                            <span asp-validation-for="ConfirmPassword"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- KAYIT BUTONU -->
+                        <div class="d-grid">
+
+                            <button type="submit"
+                                    class="btn btn-success btn-lg">
+                                Üye Ol
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <!-- GİRİŞ BAĞLANTISI -->
+            <div class="text-center mt-4">
+
+                <p class="text-muted">
+                    Zaten hesabınız var mı?
+                </p>
+
+                <a asp-area=""
+                   asp-controller="Account"
+                   asp-action="Login"
+                   class="text-decoration-none">
+                    Giriş Yap
+                </a>
+
+            </div>
+
+            <!-- ANA SAYFA -->
+            <div class="text-center mb-3">
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="text-decoration-none">
+                    ← Ana Sayfaya Dön
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,7 +1,7 @@
 @model BlogMVC.Models.LoginViewModel
 
 @{
-    ViewData["Title"] = "Yönetici Girişi";
+    ViewData["Title"] = "Giriş Yap";
 }
 
 <div class="container mt-5">
@@ -13,11 +13,11 @@
             <div class="text-center mb-4">
 
                 <h1 class="fw-bold">
-                    BlogMVC Admin
+                    BlogMVC
                 </h1>
 
                 <p class="text-muted">
-                    Yönetim paneline giriş yapın.
+                    Hesabınıza giriş yapın.
                 </p>
 
             </div>
@@ -28,10 +28,31 @@
                 <div class="card-body p-4">
 
                     <h4 class="fw-bold mb-4">
-                        Yönetici Girişi
+                        Giriş Yap
                     </h4>
 
                     <!-- LOGIN FORM -->
+                    @if (TempData["RegistrationMessage"] is string registrationMessage)
+                    {
+                        <div class="alert alert-info" role="alert">
+                            @registrationMessage
+                        </div>
+                    }
+
+                    @if (TempData["EmailConfirmationMessage"] is string confirmationMessage)
+                    {
+                        <div class="alert alert-success" role="alert">
+                            @confirmationMessage
+                        </div>
+                    }
+
+                    @if (TempData["EmailConfirmationError"] is string confirmationError)
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            @confirmationError
+                        </div>
+                    }
+
                     <form asp-controller="Account"
                           asp-action="Login"
                           method="post">
@@ -112,6 +133,16 @@
 
             <!-- ALT BİLGİ -->
             <div class="text-center mt-4">
+
+                <p class="text-muted">
+                    Henüz hesabınız yok mu?
+                </p>
+
+                <a asp-controller="Account"
+                   asp-action="Register"
+                   class="btn btn-outline-success">
+                    Üye Ol
+                </a>
 
                 <a asp-controller="Home"
                    asp-action="Index"

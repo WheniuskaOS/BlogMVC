@@ -6,7 +6,7 @@ public class EmailSettings
 
     public int Port { get; set; } = 587;
 
-    public bool UseSsOnConnect { get; set; }
+    public bool UseSslOnConnect { get; set; }
 
     public string UserName { get; set; } = string.Empty;
 

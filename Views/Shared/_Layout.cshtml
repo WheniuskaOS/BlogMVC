@@ -82,6 +82,65 @@
                         </li>
 
                     </ul>
+
+                    <!-- KULLANICI MENÜSÜ -->
+                    <ul class="navbar-nav ms-auto align-items-center">
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a asp-area="Admin"
+                                       asp-controller="Dashboard"
+                                       asp-action="Index"
+                                       class="nav-link text-primary">
+                                        Yönetim Paneli
+                                    </a>
+                                </li>
+                            }
+
+                            <li class="nav-item">
+                                <span class="nav-link text-dark">
+                                    Hoş geldin, @User.Identity.Name
+                                </span>
+                            </li>
+
+                            <li class="nav-item">
+                                <form asp-area=""
+                                      asp-controller="Account"
+                                      asp-action="Logout"
+                                      method="post">
+
+                                    <button type="submit"
+                                            class="nav-link btn btn-link text-dark">
+                                        Çıkış Yap
+                                    </button>
+
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a asp-controller="Account"
+                                   asp-action="Login"
+                                   class="nav-link text-dark">
+                                    Giriş Yap
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a asp-controller="Account"
+                                   asp-action="Register"
+                                   class="btn btn-success ms-sm-2">
+                                    Üye Ol
+                                </a>
+                            </li>
+                        }
+
+                    </ul>
+
                 </div>
             </div>
         </nav>

@@ -61,7 +61,7 @@ public class SmtpEmailSender : IAppEmailSender
         // SMTP bağlantısı
         using var client = new SmtpClient();
 
-        var securityOption = _settings.UseSsOnConnect
+        var securityOption = _settings.UseSslOnConnect
             ? SecureSocketOptions.SslOnConnect
             : SecureSocketOptions.StartTls;
         

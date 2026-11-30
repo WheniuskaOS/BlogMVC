@@ -1,22 +1,300 @@
+using System.Text;
+using System.Text.Encodings.Web;
 using BlogMVC.Models;
+using BlogMVC.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 
 namespace BlogMVC.Controllers;
 
 public class AccountController : Controller
 {
     private readonly UserManager<IdentityUser> _userManager;
+
     private readonly SignInManager<IdentityUser> _signInManager;
+
+    private readonly RoleManager<IdentityRole> _roleManager;
+
+    private readonly IAppEmailSender _emailSender;
+
+    private readonly ILogger<AccountController> _logger;
 
     // Constructor
     public AccountController(
         UserManager<IdentityUser> userManager,
-        SignInManager<IdentityUser> signInManager)
+        SignInManager<IdentityUser> signInManager,
+        RoleManager<IdentityRole> roleManager,
+        IAppEmailSender emailSender,
+        ILogger<AccountController> logger)
     {
         _userManager = userManager;
+
         _signInManager = signInManager;
+
+        _roleManager = roleManager;
+
+        _emailSender = emailSender;
+
+        _logger = logger;
+    }
+
+    // GET: /Account/Register
+    // Üyelik formunu aç
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult Register()
+    {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        return View(new RegisterViewModel());
+    }
+
+    // POST: /Account/Register
+    // Yeni üye oluştur
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Register(
+        RegisterViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var email = model.Email.Trim();
+
+        const string memberRole = "Member";
+
+        // MEMBER ROLÜNÜ KONTROL ET
+        if (!await _roleManager.RoleExistsAsync(memberRole))
+        {
+            var roleResult = await _roleManager.CreateAsync(
+                new IdentityRole(memberRole)
+            );
+
+            if (!roleResult.Succeeded)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Üyelik rolü oluşturulamadı."
+                );
+
+                return View(model);
+            }
+        }
+
+        // YENİ KULLANICI OLUŞTUR
+        var user = new IdentityUser
+        {
+            UserName = email,
+            Email = email,
+            EmailConfirmed = false
+        };
+
+        var createResult = await _userManager.CreateAsync(
+            user,
+            model.Password
+        );
+
+        if (!createResult.Succeeded)
+        {
+            foreach (var error in createResult.Errors)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    error.Description
+                );
+            }
+
+            return View(model);
+        }
+
+        // MEMBER ROLÜNÜ ATA
+        var roleAssignmentResult =
+            await _userManager.AddToRoleAsync(
+                user,
+                memberRole
+            );
+        
+        if (!roleAssignmentResult.Succeeded)
+        {
+            await _userManager.DeleteAsync(user);
+
+            ModelState.AddModelError(
+                string.Empty,
+                "Üyelşk rolü atanamadı. Lütfen tekrar deneyin."
+            );
+
+            return View(model);
+        }
+
+        try
+        {
+            // E-POSTA DOĞRULAMA TOKEN'I OLUŞTUR
+            var token =
+                await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            
+            // Token'i URL güvenli formata dönüştür
+            var encodedToken = WebEncoders.Base64UrlEncode(
+                Encoding.UTF8.GetBytes(token)
+            );
+
+            // DOĞRULAMA BAĞLANTISI OLUŞTUR
+            var confirmationUrl = Url.Action(
+                nameof(ConfirmEmail),
+                "Account",
+                new
+                {
+                    userId = user.Id,
+                    code = encodedToken
+                },
+                Request.Scheme
+            );
+
+            if (string.IsNullOrWhiteSpace(confirmationUrl))
+            {
+                throw new InvalidOperationException(
+                    "Doğrulama bağlantısı oluşturulamadı."
+                );
+            }
+
+            // HTML bağlantısını güvenli şekilde kodla
+            var safeUrl = HtmlEncoder.Default.Encode(
+                confirmationUrl
+            );
+
+            // E-POSTA İÇERİĞİ
+            var emailMessage = $"""
+                <div style="font-family: Arial, sans-serif;">
+                    <h2>BlogMVC'ye Hoş Geldiniz!</h2>
+
+                    <p>Üyelik işleminizi tamamlamak için
+                    e-posta adresinizi doğrulamanız gerekiyor.</p>
+
+                    <p>
+                        <a href="{safeUrl}"
+                            style="background-color:#0d6efd;
+                                   color:white;
+                                   padding:12px 20px;
+                                   text-decoration:none;
+                                   border-radius:6px;">
+                            E-posta Adresimi Doğrula
+                        </a>
+                    </p>
+
+                    <p>Bu işlemi siz başlatmadıysanız
+                    bu e-postayı dikkate almayabilirsiniz.</p>
+
+                    <p>BlogMVC Ekibi</p>
+                </div>
+                """;
+            
+            // GMAIL SMTP ÜZERİNDEN GÖNDER
+            await _emailSender.SendEmailAsync(
+                email,
+                "BlogMVC - E-posta Doğrulama",
+                emailMessage
+            );
+
+            TempData["RegistrationMessage"] =
+                "Üyeliğiniz oluşturuldu. Giriş yapmadan önce e-posta adresinizi doğrulayın.";
+            
+            return RedirectToAction(nameof(Login));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "Kullanıcı doğrulama e-postası gönderilemedi."
+            );
+
+            // E-posta gönderilemediyse doğrulanmamış hesabı kaldır
+            await _userManager.DeleteAsync(user);
+
+            ModelState.AddModelError(
+                string.Empty,
+                "Doğrulama e-postası gönderilemedi. Lütfen daha sonra tekrar deneyin."
+            );
+
+            return View(model);
+        }
+    }
+
+    // GET: /Account/ConfirmEmail
+    // E-posta adresini doğrula
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> ConfirmEmail(
+        string? userId,
+        string? code)
+    {
+        if (string.IsNullOrWhiteSpace(userId) ||
+            string.IsNullOrWhiteSpace(code))
+        {
+            TempData["EmailConfirmationError"] =
+                "Doğrulama bağlantısı geçersiz.";
+            
+            return RedirectToAction(nameof(Login));
+        }
+
+        var user = await _userManager.FindByIdAsync(userId);
+
+        if (user == null)
+        {
+            TempData["EmailConfirmationError"] =
+                "Kullanıcı bulunamadı.";
+            
+            return RedirectToAction(nameof(Login));
+        }
+
+        if (user.EmailConfirmed)
+        {
+            TempData["EmailConfirmationMessage"] =
+                "E-posta adresiniz zaten doğrulnmış.";
+            
+            return RedirectToAction(nameof(Login));
+        }
+
+        string decodedToken;
+
+        try
+        {
+            decodedToken = Encoding.UTF8.GetString(
+                WebEncoders.Base64UrlDecode(code)
+            );
+        }
+        catch (FormatException)
+        {
+            TempData["EmailConfirmationError"] =
+                "Doğrulama bağlantısı geçersiz veya bozulmuş.";
+            
+            return RedirectToAction(nameof(Login));
+        }
+
+        // IDENTITY İLE E-POSTAYI DOĞRULA
+        var result = await _userManager.ConfirmEmailAsync(
+            user,
+            decodedToken
+        );
+
+        if (result.Succeeded)
+        {
+            TempData["EmailConfirmationMessage"] =
+                "E-posta adresiniz başarıyla doğrulandı. Artık giriş yapabilirsiniz.";
+        }
+        else
+        {
+            TempData["EmailConfirmationError"] =
+                "E-posta doğrulaması başarısız. Bağlantının süresi dolmuş veya geçersiz olabilir.";
+        }
+
+        return RedirectToAction(nameof(Login));
     }
 
     // GET: /Account/Login
@@ -25,14 +303,18 @@ public class AccountController : Controller
     [AllowAnonymous]
     public IActionResult Login(string? returnUrl = null)
     {
-        // Kullanıcı zaten giriş yaptıysa Admin paneline git
         if (User.Identity?.IsAuthenticated == true)
         {
-            return RedirectToAction(
-                "Index",
-                "Dashboard",
-                new { area = "Admin" }
-            );
+            if (User.IsInRole("Admin"))
+            {
+                return RedirectToAction(
+                    "Index",
+                    "Dashboard",
+                    new { area = "Admin" }
+                );
+            }
+
+            return RedirectToAction("Index", "Home");
         }
 
         var model = new LoginViewModel
@@ -50,18 +332,15 @@ public class AccountController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel model)
     {
-        // Form doğrulaması
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
-        // E-posta adresine göre kullanıcıyı bul
         var user = await _userManager.FindByEmailAsync(
             model.Email.Trim()
         );
 
-        // Kullanıcı bulunamadıysa hata göster
         if (user == null)
         {
             ModelState.AddModelError(
@@ -72,7 +351,6 @@ public class AccountController : Controller
             return View(model);
         }
 
-        // Identity ile giriş işlemi
         var result = await _signInManager.PasswordSignInAsync(
             user,
             model.Password,
@@ -80,30 +358,38 @@ public class AccountController : Controller
             lockoutOnFailure: true
         );
 
-        // Giriş başarılı
         if (result.Succeeded)
         {
-            // Güvenli yerel adrese yönlendir
             if (!string.IsNullOrWhiteSpace(model.ReturnUrl) &&
-            Url.IsLocalUrl(model.ReturnUrl))
+                Url.IsLocalUrl(model.ReturnUrl))
             {
                 return LocalRedirect(model.ReturnUrl);
             }
 
-            // Varsayılan olarak Admin paneline git
-            return RedirectToAction(
-                "Index",
-                "Dashboard",
-                new { area = "Admin" }
-            );
+            if (await _userManager.IsInRoleAsync(user, "Admin"))
+            {
+                return RedirectToAction(
+                    "Index",
+                    "Dashboard",
+                    new { area = "Admin" }
+                );
+            }
+
+            return RedirectToAction("Index", "Home");
         }
 
-        // Hesap kilitlenmiş mi?
         if (result.IsLockedOut)
         {
             ModelState.AddModelError(
                 string.Empty,
                 "Hesabınız çok fazla başarısız giriş nedeniyle geçici olarak kilitlendi."
+            );
+        }
+        else if (result.IsNotAllowed)
+        {
+            ModelState.AddModelError(
+                string.Empty,
+                "Giriş yapmadan önce e-posta adresinizi doğrulamanız gerekiyor."
             );
         }
         else
@@ -124,10 +410,8 @@ public class AccountController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
-        // Kullanıcının oturumunu kapat
         await _signInManager.SignOutAsync();
 
-        // Ana sayfaya dön
         return RedirectToAction(
             "Index",
             "Home"
