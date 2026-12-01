@@ -1,12 +1,48 @@
+using System.Threading.RateLimiting;
 using BlogMVC.Data;
 using BlogMVC.Services;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // MVC servislerini ekle
 builder.Services.AddControllersWithViews();
+
+// Üyelik kayıt isteklerini sınırlandır
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode =
+        StatusCodes.Status429TooManyRequests;
+    
+    options.AddPolicy("RegistrationPolicy", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey:
+                httpContext.Connection.RemoteIpAddress?.ToString()
+                ?? "unknown",
+            
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 3,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }
+        )
+    );
+
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        context.HttpContext.Response.ContentType =
+            "text/plain; charset=utf-8";
+        
+        await context.HttpContext.Response.WriteAsync(
+            "Çok fazla kayıt denemesi yaptınız. Lütfen 10 dakika sonra tekrar deneyin.",
+            cancellationToken
+        );
+    };
+});
 
 // E-posta ayarlarını yapılandır
 builder.Services.Configure<EmailSettings>(
@@ -93,6 +129,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseRateLimiter();
 
 // Kullanıcı kimliğini doğrula
 app.UseAuthentication();
