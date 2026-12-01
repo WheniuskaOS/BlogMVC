@@ -32,13 +32,30 @@ builder.Services.AddRateLimiter(options =>
         )
     );
 
+    // Giriş isteklerini sınırlandır
+    options.AddPolicy("LoginPolicy", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey:
+                httpContext.Connection.RemoteIpAddress?.ToString()
+                ?? "unknown",
+            
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(5),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }
+        )
+    );
+
     options.OnRejected = async (context, cancellationToken) =>
     {
         context.HttpContext.Response.ContentType =
             "text/plain; charset=utf-8";
         
         await context.HttpContext.Response.WriteAsync(
-            "Çok fazla kayıt denemesi yaptınız. Lütfen 10 dakika sonra tekrar deneyin.",
+            "Çok fazla istek gönderdiniz. Lütfen bir süre sonra tekrar deneyin.",
             cancellationToken
         );
     };
