@@ -53,6 +53,13 @@
                         </div>
                     }
 
+                    @if (TempData["ResendConfirmationMessage"] is string resendMessage)
+                    {
+                        <div class="alert alert-info" role="alert">
+                            @resendMessage
+                        </div>
+                    }
+
                     <form asp-controller="Account"
                           asp-action="Login"
                           method="post">
@@ -143,6 +150,15 @@
                    class="btn btn-outline-success">
                     Üye Ol
                 </a>
+
+                <div class="text-center mt-3">
+                    <a asp-area=""
+                       asp-controller="Account"
+                       asp-action="ResendConfirmation"
+                       class="text-decoration-none">
+                        Doğrulama e-postasını yeniden gönder
+                    </a>
+                </div>
 
                 <a asp-controller="Home"
                    asp-action="Index"

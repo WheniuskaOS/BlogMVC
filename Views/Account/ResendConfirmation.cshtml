@@ -1,0 +1,103 @@
+@model BlogMVC.Models.ResendConfirmationViewModel
+
+@{
+    ViewData["Title"] = "E-posta Doğrulamasını Yenile";
+}
+
+<div class="container mt-5 mb-5">
+
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+
+            <!-- SAYFA BAŞLIĞI -->
+            <div class="text-center mb-4">
+
+                <h1 class="fw-bold">
+                    BlogMVC
+                </h1>
+
+                <p class="text-muted">
+                    E-posta doğrulama bağlantınızı yenileyin.
+                </p>
+
+            </div>
+
+            <!-- FORM KARTI -->
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body p-4">
+
+                    <h4 class="fw-bold mb-3">
+                        Yeni Doğrulama Bağlantısı
+                    </h4>
+
+                    <p class="text-muted">
+                        Kayıt sırasında kullandığınız
+                        e-posta adresini girin.
+                    </p>
+
+                    <form asp-area=""
+                          asp-controller="Account"
+                          asp-action="ResendConfirmation"
+                          method="post">
+
+                        <!-- GENEL HATA MESAJLARI -->
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3">
+                        </div>
+
+                        <!-- E-POSTA -->
+                        <div class="mb-4">
+
+                            <label asp-for="Email"
+                                   class="form-label fw-bold">
+                            </label>
+
+                            <input asp-for="Email"
+                                   type="email"
+                                   class="form-control"
+                                   placeholder="E-posta adresinizi girin"
+                                   autocomplete="email" />
+                            
+                            <span asp-validation-for="Email"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- GÖNDER BUTONU -->
+                        <div class="d-grid">
+
+                            <button type="submit"
+                                    class="btn btn-primary btn-lg">
+                                Doğrulama E-postası Gönder
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <!-- GİRİŞ SAYFASI -->
+            <div class="text-center mt-4">
+
+                <a asp-area=""
+                   asp-controller="Account"
+                   asp-action="Login"
+                   class="text-decoration-none">
+                    ← Giriş Sayfasına Dön
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

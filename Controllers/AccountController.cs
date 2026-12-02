@@ -228,6 +228,125 @@ public class AccountController : Controller
         }
     }
 
+    // GET: /Account/ResendConfirmation
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult ResendConfirmation()
+    {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        return View(new ResendConfirmationViewModel());
+    }
+
+    // POST: /Account/ResendConfirmation
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("ResendConfirmationPolicy")]
+    public async Task<IActionResult> ResendConfirmation(
+        ResendConfirmationViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var email = model.Email.Trim();
+
+        const string genericMessage =
+            "Bu e-posta adresi kayıtlı ve henüz doğrulanmamışsa doğrulama bağlantısı gönderilecektir.";
+        
+        // Kullanıcıyı e-posta adresine göre bul
+        var user = await _userManager.FindByEmailAsync(email);
+
+        // Hesap bulunamazsa veya zaten doğrulanmışsa
+        // aynı mesajı göstererek hesap bilgisini gizle
+        if (user == null || user.EmailConfirmed)
+        {
+            TempData["ResendConfirmationMessage"] = genericMessage;
+
+            return RedirectToAction(nameof(Login));
+        }
+
+        try
+        {
+            // Yeni doğrulama token'i oluştur
+            var token =
+                await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            
+            // Token'i URL güvenli formata dönüştür
+            var encodedToken = WebEncoders.Base64UrlEncode(
+                Encoding.UTF8.GetBytes(token)
+            );
+
+            // Yeni doğrulama bağlantısı oluştur
+            var confirmationUrl = Url.Action(
+                nameof(ConfirmEmail),
+                "Account",
+                new
+                {
+                    userId = user.Id,
+                    code = encodedToken
+                },
+                Request.Scheme
+            );
+
+            if (string.IsNullOrWhiteSpace(confirmationUrl))
+            {
+                throw new InvalidOperationException(
+                    "Doğrulama bağlantısı oluşturulamadı."
+                );
+            }
+
+            var safeUrl = HtmlEncoder.Default.Encode(
+                confirmationUrl
+            );
+
+            // E-posta içeriği
+            var emailMessage = $"""
+                <div style="font-family: Arial, sans-serif;">
+                    <h2>BlogMVC E-posta Doğrulama</h2>
+
+                    <p>Yeni doğrulama bağlantınızı kullanabilirsiniz.</p>
+
+                    <p>
+                        <a href="{safeUrl}"
+                           style="background-color:#0d6efd;
+                                  color:white;
+                                  padding:12px 20px;
+                                  text-decoration:none;
+                                  border-radius:6px;">
+                            E-posta Adresimi Doğrula
+                        </a>
+                    </p>
+
+                    <p>BlogMVC Ekibi</p>
+                </div>
+                """;
+            
+            // Gmail SMTP üzerinden gönder
+            await _emailSender.SendEmailAsync(
+                email,
+                "BlogMVC - Yeni E-posta Doğrulama Bağlantısı",
+                emailMessage
+            );
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "Doğrulama e-postası yeniden gönderilemedi."
+            );
+        }
+
+        TempData["ResendConfirmationMessage"] = genericMessage;
+
+        return RedirectToAction(nameof(Login));
+    }
+
     // GET: /Account/ConfirmEmail
     // E-posta adresini doğrula
     [HttpGet]
