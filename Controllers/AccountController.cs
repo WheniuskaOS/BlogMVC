@@ -347,6 +347,236 @@ public class AccountController : Controller
         return RedirectToAction(nameof(Login));
     }
 
+    // GET: /Account/ForgotPassword
+    // Şifremi unuttum sayfasını aç
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult ForgotPassword()
+    {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        return View(new ForgotPasswordViewModel());
+    }
+
+    // POST: /Account/ForgotPassword
+    // Şifre sıfırlama bağlantısını e-posta ile gönder
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("ForgotPasswordPolicy")]
+    public async Task<IActionResult> ForgotPassword(
+        ForgotPasswordViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var email = model.Email.Trim();
+
+        const string genericMessage =
+            "Eğer bu e-posta adresiyle kayıtlı ve doğrulanmış bir hesap varsa, şifre sıfırlama bağlantısı gönderilecektir.";
+        
+        // Kullanıcıyı e-posta adresine göre bul
+        var user = await _userManager.FindByEmailAsync(email);
+
+        // Kullanıcı yoksa veya e-posta doğrulanmamışsa
+        // hesap bilgilerini açığa çıkarma
+        if (user == null || !await _userManager.IsEmailConfirmedAsync(user))
+        {
+            TempData["ForgotPasswordMessage"] = genericMessage;
+
+            return RedirectToAction(nameof(Login));
+        }
+
+        try
+        {
+            // Identity üzerinden şifre sıfırlama token'i oluştur
+            var token =
+                await _userManager.GeneratePasswordResetTokenAsync(user);
+            
+            // Token'i URL güvenli formata dönüştür
+            var encodedToken = WebEncoders.Base64UrlEncode(
+                Encoding.UTF8.GetBytes(token)
+            );
+
+            // Şifre sıfırlama bağlantısını oluştur
+            var resetUrl = Url.Action(
+                nameof(ResetPassword),
+                "Account",
+                new
+                {
+                    email = user.Email,
+                    code = encodedToken
+                },
+                Request.Scheme
+            );
+
+            if (string.IsNullOrWhiteSpace(resetUrl))
+            {
+                throw new InvalidOperationException(
+                    "Şifre sıfırlama bağlantısı oluşturulamadı."
+                );
+            }
+
+            var safeUrl = HtmlEncoder.Default.Encode(resetUrl);
+
+            // E-posta içeriği
+            var emailMessage = $"""
+                <div style="font-family: Arial, sans-serif;">
+                    <h2>BlogMVC - Şifre Sıfırlama</h2>
+
+                    <p>Şifrenizi sıfırlamak için aşağıdaki bağlantıyı kullanabilirsiniz.</p>
+
+                    <p>
+                        <a href="{safeUrl}"
+                           style="background-color:#0d6efd;
+                                  color:white;
+                                  padding:12px 20px;
+                                  text-decoration:none;
+                                  border-radius:6px;">
+                           Şifremi sıfırla
+                        </a>
+                    </p>
+
+                    <p>Bu isteği siz yapmadıysanız bu e-postayı dikkate almayabilirsiniz.</p>
+
+                    <p>BlogMVC Ekibi</p>
+                </div>
+                """;
+            
+            // Gmail SMTP üzerinden gönder
+            await _emailSender.SendEmailAsync(
+                email,
+                "BlogMVC - Şifre Sıfırlama",
+                emailMessage
+            );
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "Şifre sıfırlama e-postası gönderilemedi."
+            );
+        }
+
+        TempData["ForgotPasswordMessage"] = genericMessage;
+
+        return RedirectToAction(nameof(Login));
+    }
+
+    // GET: /Account/ResetPassword
+    // Yeni parola belirleme sayfasını aç
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult ResetPassword(
+        string? email,
+        string? code)
+    {
+        if (string.IsNullOrWhiteSpace(email) ||
+            string.IsNullOrWhiteSpace(code))
+        {
+            TempData["ResetPasswordError"] =
+                "Şifre sıfırlama bağlantısı geçersiz veya eksik.";
+            
+            return RedirectToAction(nameof(Login));
+        }
+
+        var model = new ResetPasswordViewModel
+        {
+            Email = email,
+            Code = code
+        };
+
+        return View(model);
+    }
+
+    // POST: /Account/ResetPassword
+    // Kullanıcının yeni parolasını kaydet
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("ResetPasswordPolicy")]
+    public async Task<IActionResult> ResetPassword(
+        ResetPasswordViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var user = await _userManager.FindByEmailAsync(
+            model.Email.Trim()
+        );
+
+        if (user == null)
+        {
+            ModelState.AddModelError(
+                string.Empty,
+                "Şifre sıfırlama bağlantısı geçersiz veya süresi dolmuş."
+            );
+
+            return View(model);
+        }
+
+        string decodedToken;
+
+        try
+        {
+            decodedToken = Encoding.UTF8.GetString(
+                WebEncoders.Base64UrlDecode(model.Code)
+            );
+        }
+        catch (FormatException)
+        {
+            ModelState.AddModelError(
+                string.Empty,
+                "Şifre sıfırlama bağlantısı geçersiz."
+            );
+
+            return View(model);
+        }
+
+        // Identity üzerinden yeni parolayı kaydet
+        var result = await _userManager.ResetPasswordAsync(
+            user,
+            decodedToken,
+            model.Password
+        );
+
+        if (result.Succeeded)
+        {
+            TempData["ResetPasswordMessage"] =
+                "Parolanız başarıyla güncellendi. Yeni parolanızla giriş yapabilirsiniz.";
+            
+            return RedirectToAction(nameof(Login));
+        }
+
+        // Identity tarafından döndürülen hataları göster
+        foreach (var error in result.Errors)
+        {
+            if (error.Code == "InvalidToken")
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Şifre sıfırlama bağlantısı geçersiz veya süresi dolmuş."
+                );
+            }
+            else
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    error.Description
+                );
+            }
+        }
+
+        return View(model);
+    }
+
     // GET: /Account/ConfirmEmail
     // E-posta adresini doğrula
     [HttpGet]

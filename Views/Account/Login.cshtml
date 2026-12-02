@@ -60,6 +60,27 @@
                         </div>
                     }
 
+                    @if (TempData["ForgotPasswordMessage"] is string forgotMessage)
+                    {
+                        <div class="alert alert-info" role="alert">
+                            @forgotMessage
+                        </div>
+                    }
+
+                    @if (TempData["ResetPasswordMessage"] is string resetMessage)
+                    {
+                        <div class="alert alert-success" role="alert">
+                            @resetMessage
+                        </div>
+                    }
+
+                    @if (TempData["ResetPasswordError"] is string resetError)
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            @resetError
+                        </div>
+                    }
+
                     <form asp-controller="Account"
                           asp-action="Login"
                           method="post">
@@ -157,6 +178,15 @@
                        asp-action="ResendConfirmation"
                        class="text-decoration-none">
                         Doğrulama e-postasını yeniden gönder
+                    </a>
+                </div>
+
+                <div class="text-center mt-3">
+                    <a asp-area=""
+                       asp-controller="Account"
+                       asp-action="ForgotPassword"
+                       class="text-decoration-none">
+                        Şifremi unuttum
                     </a>
                 </div>
 
