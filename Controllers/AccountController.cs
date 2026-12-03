@@ -1,10 +1,8 @@
-using System.Text;
 using BlogMVC.Models;
 using BlogMVC.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.AspNetCore.RateLimiting;
 
 namespace BlogMVC.Controllers;
@@ -21,13 +19,16 @@ public class AccountController : Controller
 
     private readonly IAccountEmailService _accountEmailService;
 
+    private readonly IAccountTokenService _accountTokenService;
+
     // Constructor
     public AccountController(
         UserManager<IdentityUser> userManager,
         SignInManager<IdentityUser> signInManager,
         RoleManager<IdentityRole> roleManager,
         ILogger<AccountController> logger,
-        IAccountEmailService accountEmailService)
+        IAccountEmailService accountEmailService,
+        IAccountTokenService accountTokenService)
     {
         _userManager = userManager;
 
@@ -38,6 +39,8 @@ public class AccountController : Controller
         _logger = logger;
 
         _accountEmailService = accountEmailService;
+
+        _accountTokenService = accountTokenService;
     }
 
     // GET: /Account/Register
@@ -137,14 +140,8 @@ public class AccountController : Controller
 
         try
         {
-            // E-POSTA DOĞRULAMA TOKEN'I OLUŞTUR
-            var token =
-                await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            
-            // Token'i URL güvenli formata dönüştür
-            var encodedToken = WebEncoders.Base64UrlEncode(
-                Encoding.UTF8.GetBytes(token)
-            );
+            var encodedToken =
+                await _accountTokenService.GenerateEmailConfirmationCodeAsync(user);
 
             // DOĞRULAMA BAĞLANTISI OLUŞTUR
             var confirmationUrl = Url.Action(
@@ -240,14 +237,8 @@ public class AccountController : Controller
 
         try
         {
-            // Yeni doğrulama token'i oluştur
-            var token =
-                await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            
-            // Token'i URL güvenli formata dönüştür
-            var encodedToken = WebEncoders.Base64UrlEncode(
-                Encoding.UTF8.GetBytes(token)
-            );
+            var encodedToken =
+                await _accountTokenService.GenerateEmailConfirmationCodeAsync(user);
 
             // Yeni doğrulama bağlantısı oluştur
             var confirmationUrl = Url.Action(
@@ -333,14 +324,8 @@ public class AccountController : Controller
 
         try
         {
-            // Identity üzerinden şifre sıfırlama token'i oluştur
-            var token =
-                await _userManager.GeneratePasswordResetTokenAsync(user);
-            
-            // Token'i URL güvenli formata dönüştür
-            var encodedToken = WebEncoders.Base64UrlEncode(
-                Encoding.UTF8.GetBytes(token)
-            );
+            var encodedToken =
+                await _accountTokenService.GeneratePasswordResetCodeAsync(user);
 
             // Şifre sıfırlama bağlantısını oluştur
             var resetUrl = Url.Action(
@@ -437,8 +422,8 @@ public class AccountController : Controller
 
         try
         {
-            decodedToken = Encoding.UTF8.GetString(
-                WebEncoders.Base64UrlDecode(model.Code)
+            decodedToken = _accountTokenService.DecodeToken(
+                model.Code
             );
         }
         catch (FormatException)
@@ -527,8 +512,8 @@ public class AccountController : Controller
 
         try
         {
-            decodedToken = Encoding.UTF8.GetString(
-                WebEncoders.Base64UrlDecode(code)
+            decodedToken = _accountTokenService.DecodeToken(
+                code
             );
         }
         catch (FormatException)

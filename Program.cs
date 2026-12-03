@@ -129,6 +129,12 @@ builder.Services.AddTransient<
     AccountEmailService
 >();
 
+// Hesap token servisini kaydet
+builder.Services.AddTransient<
+    IAccountTokenService,
+    AccountTokenService
+>();
+
 // SQL Server bağlantı bilgisini al
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection")
