@@ -15,13 +15,31 @@ public class PostsController : Controller
 
     // GET: /Posts
     // Bütün blog yazılarını listele
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? searchTerm)
     {
-        var posts = await _context.BlogPosts
-            .AsNoTracking()
+        var query = _context.BlogPosts
+            .AsNoTracking();
+        
+        // Arama terimi girilmişse filtrele
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            searchTerm = searchTerm.Trim();
+
+            query = query.Where(p =>
+                p.Title.Contains(searchTerm) ||
+                p.Summary.Contains(searchTerm) ||
+                p.Content.Contains(searchTerm)
+            );
+        }
+
+        // Yazıları tarihe göre sırala
+        var posts = await query
             .OrderByDescending(p => p.PublishedAt)
             .ToListAsync();
         
+        // Arama terimini View tarafına aktar
+        ViewData["SearchTerm"] = searchTerm;
+
         return View(posts);
     }
 

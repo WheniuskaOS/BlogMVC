@@ -25,56 +25,96 @@
 
     </div>
 
+    <!-- BLOG ARAMA -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-8 col-lg-6">
+
+            <form asp-area=""
+                  asp-controller="Posts"
+                  asp-action="Index"
+                  method="get">
+
+                <div class="input-group">
+
+                    <input type="text"
+                           name="searchTerm"
+                           value="@(ViewData["SearchTerm"])"
+                           class="form-control"
+                           placeholder="Blog yazılarında ara..."
+                           aria-label="Blog yazılarında ara" />
+                    
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Ara
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
     <!-- BLOG KARTLARI -->
-    <div class="row g-4">
-        @foreach (var post in Model)
-        {
-            <div class="col-md-4">
+    @if (Model.Count > 0)
+    {
+        
+    
+        <div class="row g-4">
+            @foreach (var post in Model)
+            {
+                <div class="col-md-4">
 
-                <div class="card h-100 shadow-sm">
+                    <div class="card h-100 shadow-sm">
 
-                    <div class="card-body d-flex flex-column">
+                        <div class="card-body d-flex flex-column">
 
-                        <div>
-                            <span class="badge bg-primary mb-3">
-                                Yazılım
-                            </span>
+                            <div>
+                                <span class="badge bg-primary mb-3">
+                                    Yazılım
+                                </span>
 
-                            <h5 class="card-title">
-                                @post.Title
-                            </h5>
+                                <h5 class="card-title">
+                                    @post.Title
+                                </h5>
 
-                            <p class="card-text text-muted">
-                                @post.Summary
-                            </p>
+                                <p class="card-text text-muted">
+                                    @post.Summary
+                                </p>
 
-                            <small class="text-secondary">
-                                Yayın:
-                                @post.PublishedAt.ToString("dd.MM.yyyy")
-                            </small>
-                        </div>
+                                <small class="text-secondary">
+                                    Yayın:
+                                    @post.PublishedAt.ToString("dd.MM.yyyy")
+                                </small>
+                            </div>
 
-                        <!-- DETAY, DÜZENLE VE SİL BUTONLARI -->
-                        <div class="mt-auto pt-4">
-                            
-                            <!-- DETAY -->
-                            <a asp-area=""
-                               asp-controller="Posts"
-                               asp-action="Details"
-                               asp-route-id="@post.Id"
-                               class="btn btn-primary">
-                                Devamını Oku
-                            </a>
+                            <!-- DETAY, DÜZENLE VE SİL BUTONLARI -->
+                            <div class="mt-auto pt-4">
+                                
+                                <!-- DETAY -->
+                                <a asp-area=""
+                                asp-controller="Posts"
+                                asp-action="Details"
+                                asp-route-id="@post.Id"
+                                class="btn btn-primary">
+                                    Devamını Oku
+                                </a>
+
+                            </div>
 
                         </div>
 
                     </div>
 
                 </div>
+            }
 
-            </div>
-        }
-
-    </div>
-    
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning text-canter" role="alert">
+            Aradığınız kriterlere uygun blog yazısı bulunamadı.
+        </div>
+    }
 </div>
