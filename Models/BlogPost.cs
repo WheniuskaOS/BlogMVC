@@ -16,4 +16,8 @@ public class BlogPost
 
     // Yayımlanma tarihi
     public DateTime PublishedAt { get; set; }
+
+    // Blog yazısına ait yorumlar
+    public ICollection<BlogComment> Comments { get; set; }
+        = new List<BlogComment>();
 }

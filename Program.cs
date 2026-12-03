@@ -116,6 +116,23 @@ builder.Services.AddRateLimiter(options =>
             }
         )
     );
+    
+    // Blog yorum gönderme isteklerini sınırlandır
+    options.AddPolicy("CommentPolicy", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey:
+                httpContext.Connection.RemoteIpAddress?.ToString()
+                ?? "unknown",
+            
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }
+        )
+    );
 
     options.OnRejected = async (context, cancellationToken) =>
     {

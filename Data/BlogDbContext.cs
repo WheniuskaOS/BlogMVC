@@ -18,11 +18,39 @@ public class BlogDbContext : IdentityDbContext<IdentityUser>
     // BlogPosts tablosu
     public DbSet<BlogPost> BlogPosts => Set<BlogPost>();
 
+    // Blog yorumları tablosu
+    public DbSet<BlogComment> BlogComments => Set<BlogComment>();
+
     // İlk örnek yazılar
     protected override void OnModelCreating(
         ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        // Blog yorumları veritabanı yapılandırması
+        modelBuilder.Entity<BlogComment>(entity =>
+        {
+            // Yorum içeriği
+            entity.Property(c => c.Content)
+                .IsRequired()
+                .HasMaxLength(2000);
+            
+            // Blog yazısı ile ilişki
+            entity.HasOne(c => c.BlogPost)
+                .WithMany(p => p.Comments)
+                .HasForeignKey(c => c.BlogPostId)
+                .OnDelete(DeleteBehavior.Cascade);
+            
+            // Kullanıcı ile ilişki
+            entity.HasOne(c => c.User)
+                .WithMany()
+                .HasForeignKey(c => c.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            
+            // Sorguları hızlandırmak için indeksler
+            entity.HasIndex(c => c.BlogPostId);
+            entity.HasIndex(c => c.UserId);
+        });
 
         modelBuilder.Entity<BlogPost>().HasData(
             new BlogPost
