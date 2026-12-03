@@ -100,6 +100,23 @@ builder.Services.AddRateLimiter(options =>
         )
     );
 
+    // Parola değiştirme isteklerini sınırlandır
+    options.AddPolicy("ChangePasswordPolicy", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey:
+                httpContext.Connection.RemoteIpAddress?.ToString()
+                ?? "unknown",
+            
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }
+        )
+    );
+
     options.OnRejected = async (context, cancellationToken) =>
     {
         context.HttpContext.Response.ContentType =

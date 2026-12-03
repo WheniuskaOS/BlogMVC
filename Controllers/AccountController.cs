@@ -651,6 +651,76 @@ public class AccountController : Controller
         return View(model);
     }
 
+    // GET: /Account/ChangePassword
+    // Parola değiştirme sayfasını aç
+    [HttpGet]
+    [Authorize]
+    public IActionResult ChangePassword()
+    {
+        return View(new ChangePasswordViewModel());
+    }
+
+    // POST: /Account/ChangePassword
+    // Kullanıcının parolasını değiştir
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("ChangePasswordPolicy")]
+    public async Task<IActionResult> ChangePassword(
+        ChangePasswordViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        // Giriş yapmış kullanıcıyı bul
+        var user = await _userManager.GetUserAsync(User);
+
+        if (user == null)
+        {
+            return NotFound();
+        }
+
+        // Mevcut parolayı doğrula ve yeni parolayı kaydet
+        var result = await _userManager.ChangePasswordAsync(
+            user,
+            model.CurrentPassword,
+            model.NewPassword
+        );
+
+        if (!result.Succeeded)
+        {
+            foreach (var error in result.Errors)
+            {
+                if (error.Code == "PasswordMismatch")
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Mevcut parolanız hatalı."
+                    );
+                }
+                else
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        error.Description
+                    );
+                }
+            }
+
+            return View(model);
+        }
+
+        // Kullanıcının mevcut oturumunu yenile
+        await _signInManager.RefreshSignInAsync(user);
+
+        TempData["ChangePasswordMessage"] =
+            "Parolanız başarıyla değiştirildi.";
+        
+        return RedirectToAction(nameof(ChangePassword));
+    }
+
     // POST: /Account/Logout
     // Kullanıcı çıkış işlemi
     [HttpPost]
