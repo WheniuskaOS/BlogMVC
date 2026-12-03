@@ -1,5 +1,4 @@
 using System.Text;
-using System.Text.Encodings.Web;
 using BlogMVC.Models;
 using BlogMVC.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -18,17 +17,17 @@ public class AccountController : Controller
 
     private readonly RoleManager<IdentityRole> _roleManager;
 
-    private readonly IAppEmailSender _emailSender;
-
     private readonly ILogger<AccountController> _logger;
+
+    private readonly IAccountEmailService _accountEmailService;
 
     // Constructor
     public AccountController(
         UserManager<IdentityUser> userManager,
         SignInManager<IdentityUser> signInManager,
         RoleManager<IdentityRole> roleManager,
-        IAppEmailSender emailSender,
-        ILogger<AccountController> logger)
+        ILogger<AccountController> logger,
+        IAccountEmailService accountEmailService)
     {
         _userManager = userManager;
 
@@ -36,9 +35,9 @@ public class AccountController : Controller
 
         _roleManager = roleManager;
 
-        _emailSender = emailSender;
-
         _logger = logger;
+
+        _accountEmailService = accountEmailService;
     }
 
     // GET: /Account/Register
@@ -166,42 +165,10 @@ public class AccountController : Controller
                 );
             }
 
-            // HTML bağlantısını güvenli şekilde kodla
-            var safeUrl = HtmlEncoder.Default.Encode(
-                confirmationUrl
-            );
-
             // E-POSTA İÇERİĞİ
-            var emailMessage = $"""
-                <div style="font-family: Arial, sans-serif;">
-                    <h2>BlogMVC'ye Hoş Geldiniz!</h2>
-
-                    <p>Üyelik işleminizi tamamlamak için
-                    e-posta adresinizi doğrulamanız gerekiyor.</p>
-
-                    <p>
-                        <a href="{safeUrl}"
-                            style="background-color:#0d6efd;
-                                   color:white;
-                                   padding:12px 20px;
-                                   text-decoration:none;
-                                   border-radius:6px;">
-                            E-posta Adresimi Doğrula
-                        </a>
-                    </p>
-
-                    <p>Bu işlemi siz başlatmadıysanız
-                    bu e-postayı dikkate almayabilirsiniz.</p>
-
-                    <p>BlogMVC Ekibi</p>
-                </div>
-                """;
-            
-            // GMAIL SMTP ÜZERİNDEN GÖNDER
-            await _emailSender.SendEmailAsync(
+            await _accountEmailService.SendRegistrationConfirmationAsync(
                 email,
-                "BlogMVC - E-posta Doğrulama",
-                emailMessage
+                confirmationUrl
             );
 
             TempData["RegistrationMessage"] =
@@ -301,37 +268,9 @@ public class AccountController : Controller
                 );
             }
 
-            var safeUrl = HtmlEncoder.Default.Encode(
-                confirmationUrl
-            );
-
-            // E-posta içeriği
-            var emailMessage = $"""
-                <div style="font-family: Arial, sans-serif;">
-                    <h2>BlogMVC E-posta Doğrulama</h2>
-
-                    <p>Yeni doğrulama bağlantınızı kullanabilirsiniz.</p>
-
-                    <p>
-                        <a href="{safeUrl}"
-                           style="background-color:#0d6efd;
-                                  color:white;
-                                  padding:12px 20px;
-                                  text-decoration:none;
-                                  border-radius:6px;">
-                            E-posta Adresimi Doğrula
-                        </a>
-                    </p>
-
-                    <p>BlogMVC Ekibi</p>
-                </div>
-                """;
-            
-            // Gmail SMTP üzerinden gönder
-            await _emailSender.SendEmailAsync(
+            await _accountEmailService.SendResendConfirmationAsync(
                 email,
-                "BlogMVC - Yeni E-posta Doğrulama Bağlantısı",
-                emailMessage
+                confirmationUrl
             );
         }
         catch (Exception ex)
@@ -422,37 +361,9 @@ public class AccountController : Controller
                 );
             }
 
-            var safeUrl = HtmlEncoder.Default.Encode(resetUrl);
-
-            // E-posta içeriği
-            var emailMessage = $"""
-                <div style="font-family: Arial, sans-serif;">
-                    <h2>BlogMVC - Şifre Sıfırlama</h2>
-
-                    <p>Şifrenizi sıfırlamak için aşağıdaki bağlantıyı kullanabilirsiniz.</p>
-
-                    <p>
-                        <a href="{safeUrl}"
-                           style="background-color:#0d6efd;
-                                  color:white;
-                                  padding:12px 20px;
-                                  text-decoration:none;
-                                  border-radius:6px;">
-                           Şifremi sıfırla
-                        </a>
-                    </p>
-
-                    <p>Bu isteği siz yapmadıysanız bu e-postayı dikkate almayabilirsiniz.</p>
-
-                    <p>BlogMVC Ekibi</p>
-                </div>
-                """;
-            
-            // Gmail SMTP üzerinden gönder
-            await _emailSender.SendEmailAsync(
+            await _accountEmailService.SendPasswordResetAsync(
                 email,
-                "BlogMVC - Şifre Sıfırlama",
-                emailMessage
+                resetUrl
             );
         }
         catch (Exception ex)

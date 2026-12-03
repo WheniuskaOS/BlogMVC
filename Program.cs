@@ -123,6 +123,12 @@ builder.Services.AddTransient<
     SmtpEmailSender
 >();
 
+// Hesap e-posta servisini kaydet
+builder.Services.AddTransient<
+    IAccountEmailService,
+    AccountEmailService
+>();
+
 // SQL Server bağlantı bilgisini al
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection")
