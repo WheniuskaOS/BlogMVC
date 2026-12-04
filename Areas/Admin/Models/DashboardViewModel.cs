@@ -16,6 +16,9 @@ public class DashboardViewModel
     // Son eklenen 5 yorum
     public List<BlogComment> RecentComments { get; set; } = new();
 
+    // Son kayıt olan 5 üye
+    public List<ApplicationUser> RecentMembers { get; set; } = new();
+
     // E-posta doğrulaması yapılmış toplam üye sayısı
     public int TotalMembers { get; set; }
 }

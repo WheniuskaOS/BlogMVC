@@ -1,4 +1,5 @@
 using System.Text;
+using BlogMVC.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 
@@ -6,17 +7,17 @@ namespace BlogMVC.Services;
 
 public class AccountTokenService : IAccountTokenService
 {
-    private readonly UserManager<IdentityUser> _userManager;
+    private readonly UserManager<ApplicationUser> _userManager;
 
     public AccountTokenService(
-        UserManager<IdentityUser> userManager)
+        UserManager<ApplicationUser> userManager)
     {
         _userManager = userManager;
     }
 
     // E-posta doğrulama token'i oluştur
     public async Task<string> GenerateEmailConfirmationCodeAsync(
-        IdentityUser user)
+        ApplicationUser user)
     {
         var token =
             await _userManager.GenerateEmailConfirmationTokenAsync(user);
@@ -28,7 +29,7 @@ public class AccountTokenService : IAccountTokenService
 
     // Şifre sıfırlama token'i oluştur
     public async Task<string> GeneratePasswordResetCodeAsync(
-        IdentityUser user)
+        ApplicationUser user)
     {
         var token =
             await _userManager.GeneratePasswordResetTokenAsync(user);

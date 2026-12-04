@@ -47,6 +47,22 @@ public class DashboardController : Controller
                 .Take(5)
                 .ToListAsync(),
             
+            // Son kayıt olan 5 doğrulanmış üye
+            RecentMembers = await (
+                from user in _context.Users.AsNoTracking()
+                join userRole in _context.UserRoles
+                    on user.Id equals userRole.RoleId
+                join role in _context.Roles
+                    on userRole.RoleId equals role.Id
+                where role.Name == "Member"
+                    && user.EmailConfirmed
+                    && user.CreatedAt.HasValue
+                orderby user.CreatedAt descending, user.Id descending
+                select user
+            )
+            .Take(5)
+            .ToListAsync(),
+            
             // Toplam doğrulanmış Member sayısı
             TotalMembers = await (
                 from user in _context.Users

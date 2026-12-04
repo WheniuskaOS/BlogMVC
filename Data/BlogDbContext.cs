@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BlogMVC.Data;
 
-public class BlogDbContext : IdentityDbContext<IdentityUser>
+public class BlogDbContext : IdentityDbContext<ApplicationUser>
 {
     // Veritabanı bağlantı ayarlarını alır
     public BlogDbContext(

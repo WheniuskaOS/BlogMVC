@@ -224,3 +224,57 @@
 
     </div>
 </div>
+
+<!-- SON KATILAN ÜYELER -->
+<div class="card shadow-sm border-0 mt-4">
+
+    <div class="card-header bg-white p-4">
+        <h5 class="mb-0">Son Katılan Üyeler</h5>
+    </div>
+
+    <div class="card-body">
+
+        @if (Model.RecentMembers.Count == 0)
+        {
+            <p class="text-muted">
+                Henüz kayıt tarihi bilinen doğrulanmış üye bulunmuyor.
+            </p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Kullanıcı Adı</th>
+                            <th>E-posta</th>
+                            <th>Kayıt Tarihi (UTC)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var member in Model.RecentMembers)
+                        {
+                            <tr>
+                                <td>
+                                    @member.UserName
+                                </td>
+
+                                <td>
+                                    @member.Email
+                                </td>
+
+                                <td>
+                                    @member.CreatedAt?.ToString("dd.MM.yyyy HH:mm")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+        }
+        
+    </div>
+</div>

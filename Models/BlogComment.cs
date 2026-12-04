@@ -15,7 +15,7 @@ public class BlogComment
     // Yorumu yazan kullanıcının kimliği
     public string UserId { get; set; } = string.Empty;
 
-    public IdentityUser User { get; set; } = null!;
+    public ApplicationUser User { get; set; } = null!;
 
     // Yorum içeriği
     public string Content { get; set; } = string.Empty;

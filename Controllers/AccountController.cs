@@ -9,9 +9,9 @@ namespace BlogMVC.Controllers;
 
 public class AccountController : Controller
 {
-    private readonly UserManager<IdentityUser> _userManager;
+    private readonly UserManager<ApplicationUser> _userManager;
 
-    private readonly SignInManager<IdentityUser> _signInManager;
+    private readonly SignInManager<ApplicationUser> _signInManager;
 
     private readonly RoleManager<IdentityRole> _roleManager;
 
@@ -23,8 +23,8 @@ public class AccountController : Controller
 
     // Constructor
     public AccountController(
-        UserManager<IdentityUser> userManager,
-        SignInManager<IdentityUser> signInManager,
+        UserManager<ApplicationUser> userManager,
+        SignInManager<ApplicationUser> signInManager,
         RoleManager<IdentityRole> roleManager,
         ILogger<AccountController> logger,
         IAccountEmailService accountEmailService,
@@ -94,7 +94,7 @@ public class AccountController : Controller
         }
 
         // YENİ KULLANICI OLUŞTUR
-        var user = new IdentityUser
+        var user = new ApplicationUser
         {
             UserName = email,
             Email = email,

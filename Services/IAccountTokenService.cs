@@ -1,3 +1,4 @@
+using BlogMVC.Models;
 using Microsoft.AspNetCore.Identity;
 
 namespace BlogMVC.Services;
@@ -5,11 +6,11 @@ namespace BlogMVC.Services;
 public interface IAccountTokenService
 {
     Task<string> GenerateEmailConfirmationCodeAsync(
-        IdentityUser user
+        ApplicationUser user
     );
 
     Task<string> GeneratePasswordResetCodeAsync(
-        IdentityUser user
+        ApplicationUser user
     );
 
     string DecodeToken(string encodedToken);

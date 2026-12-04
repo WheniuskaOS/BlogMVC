@@ -1,5 +1,6 @@
 using System.Threading.RateLimiting;
 using BlogMVC.Data;
+using BlogMVC.Models;
 using BlogMVC.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
@@ -182,7 +183,7 @@ builder.Services.AddDbContext<BlogDbContext>(options =>
 );
 
 // ASP.NET Core Identity yapılandırması
-builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     // Kullanıcı ayarları
     options.User.RequireUniqueEmail = true;

@@ -12,11 +12,11 @@ public class PostsController : Controller
 {
     private readonly BlogDbContext _context;
 
-    private readonly UserManager<IdentityUser> _userManager;
+    private readonly UserManager<ApplicationUser> _userManager;
 
     public PostsController(
         BlogDbContext context,
-        UserManager<IdentityUser> userManager)
+        UserManager<ApplicationUser> userManager)
     {
         _context = context;
 

@@ -1,3 +1,4 @@
+using BlogMVC.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,7 +31,7 @@ public static class IdentitySeeder
             serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         
         var userManager =
-            serviceProvider.GetRequiredService<UserManager<IdentityUser>>();
+            serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         
         const string adminRoleName = "Admin";
         const string memberRoleName = "Member";
@@ -76,7 +77,7 @@ public static class IdentitySeeder
         // Kullanıcı yoksa oluştur
         if (adminUser == null)
         {
-            adminUser = new IdentityUser
+            adminUser = new ApplicationUser
             {
                 UserName = adminEmail,
                 Email = adminEmail,
