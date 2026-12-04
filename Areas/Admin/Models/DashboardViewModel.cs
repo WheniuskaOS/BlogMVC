@@ -13,6 +13,9 @@ public class DashboardViewModel
     // Veritabanındaki toplam yorum sayısı
     public int TotalComments { get; set; }
 
-    //Son eklenen 5 yorum
+    // Son eklenen 5 yorum
     public List<BlogComment> RecentComments { get; set; } = new();
+
+    // E-posta doğrulaması yapılmış toplam üye sayısı
+    public int TotalMembers { get; set; }
 }

@@ -45,7 +45,18 @@ public class DashboardController : Controller
                 .OrderByDescending(c => c.CreatedAt)
                 .ThenByDescending(c => c.Id)
                 .Take(5)
-                .ToListAsync()
+                .ToListAsync(),
+            
+            // Toplam doğrulanmış Member sayısı
+            TotalMembers = await (
+                from user in _context.Users
+                join userRole in _context.UserRoles
+                    on user.Id equals userRole.UserId
+                join role in _context.Roles
+                    on userRole.RoleId equals role.Id
+                where role.Name == "Member" && user.EmailConfirmed
+                select user.Id
+            ).Distinct().CountAsync(),
         };
 
         return View(model);
