@@ -32,6 +32,19 @@ public class DashboardController : Controller
                 .OrderByDescending(p => p.PublishedAt)
                 .ThenByDescending(p => p.Id)
                 .Take(5)
+                .ToListAsync(),
+            
+            // Toplam yorum sayısı
+            TotalComments = await _context.BlogComments.CountAsync(),
+
+            // Son 5 yorum
+            RecentComments = await _context.BlogComments
+                .AsNoTracking()
+                .Include(c => c.User)
+                .Include(c => c.BlogPost)
+                .OrderByDescending(c => c.CreatedAt)
+                .ThenByDescending(c => c.Id)
+                .Take(5)
                 .ToListAsync()
         };
 

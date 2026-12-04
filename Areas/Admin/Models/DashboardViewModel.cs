@@ -9,4 +9,10 @@ public class DashboardViewModel
 
     // Son eklenen 5 blog yazısı
     public List<BlogPost> RecentPosts { get; set; } = new();
+
+    // Veritabanındaki toplam yorum sayısı
+    public int TotalComments { get; set; }
+
+    //Son eklenen 5 yorum
+    public List<BlogComment> RecentComments { get; set; } = new();
 }
