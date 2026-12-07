@@ -4,8 +4,24 @@ namespace BlogMVC.Models;
 
 public class RegisterViewModel
 {
+    // Kullanıcının gerçek adı veya görünen adı
+    [Required(ErrorMessage = "Ad soyad zorunludur.")]
+    [StringLength(60, ErrorMessage = "Ad soyad en fazla 60 karakter olabilir.")]
+    [Display(Name = "Ad Soyad")]
+    public string DisplayName { get; set; } = string.Empty;
+
+    // Benzersiz kullanıcı adı
+    [Required(ErrorMessage = "Kullanıcı adı zorunludur.")]
+    [StringLength(
+        30,
+        MinimumLength = 3,
+        ErrorMessage = "Kullanıcı adı 3 ile 30 karakter arasında olmalıdır."
+    )]
+    [Display(Name = "Kullanıcı Adı")]
+    public string UserName { get; set; } = string.Empty;
+
     // E-posta adresi
-    [Required(ErrorMessage = "E-posta adresi zorunlu.")]
+    [Required(ErrorMessage = "E-posta adresi zorunludur.")]
     [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi girin.")]
     [StringLength(256)]
     [Display(Name = "E-posta Adresi")]

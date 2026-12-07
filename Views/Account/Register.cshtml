@@ -41,6 +41,42 @@
                              class="text-danger mb-3">
                         </div>
 
+                        <!-- AD SOYAD -->
+                        <div class="mb-3">
+
+                            <label asp-for="DisplayName"
+                                   class="form-label fw-bold">
+                            </label>
+
+                            <input asp-for="DisplayName"
+                                   class="form-control"
+                                   placeholder="Örn. Yiğit Acar"
+                                   autocomplete="name"/>
+                            
+                            <span asp-validation-for="DisplayName"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- KULLANICI ADI -->
+                        <div class="mb-3">
+
+                            <label asp-for="UserName"
+                                   class="form-label fw-bold">
+                            </label>
+
+                            <input asp-for="UserName"
+                                   class="form-control"
+                                   placeholder="Örn. WheniuskaOS"
+                                   autocomplete="username"/>
+                            
+                            <span asp-validation-for="UserName"
+                                  class="text-danger">
+                            </span>
+                            
+                        </div>
+
                         <!-- E-POSTA -->
                         <div class="mb-3">
 

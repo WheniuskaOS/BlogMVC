@@ -11,6 +11,20 @@
     </p>
 </div>
 
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success" role="alert">
+        @successMessage
+    </div>
+}
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">
+        @errorMessage
+    </div>
+}
+
 <!-- KULLANICI SAYISI -->
 <div class="card shadow-sm border-0 mb-4">
     <div class="card-body p-4">
@@ -107,13 +121,33 @@
                                 </td>
 
                                 <td>
-                                    <a asp-area="Admin"
-                                       asp-controller="Users"
-                                       asp-action="Details"
-                                       asp-route-id="@user.Id"
-                                       class="btn btn-sm btn-primary">
-                                        Detayları Görüntüle
-                                    </a>
+                                    <div class="d-flex gap-2 flex-wrap">
+
+                                        <a asp-area="Admin"
+                                           asp-controller="Users"
+                                           asp-action="Details"
+                                           asp-route-id="@user.Id"
+                                           class="btn btn-sm btn-primary">
+                                            Detayları Görüntüle
+                                        </a>
+
+                                        <form asp-area="Admin"
+                                              asp-controller="Users"
+                                              asp-action="Delete"
+                                              asp-route-id="@user.Id"
+                                              method="post"
+                                              onsubmit="return confirm('Bu kullanıcı hesabını kalıcı olarak silmek istediğinize emin misiniz?');">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-danger">
+                                                Sil
+                                            </button>
+
+                                        </form>
+                                        
+                                    </div>
                                 </td>
                             </tr>
                         }

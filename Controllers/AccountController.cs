@@ -73,6 +73,23 @@ public class AccountController : Controller
 
         var email = model.Email.Trim();
 
+        var userName = model.UserName.Trim();
+
+        var displayName = model.DisplayName.Trim();
+
+        // Kullanıcı adının daha önce alınıp alınmadığını kontrol et
+        var existingUser = await _userManager.FindByNameAsync(userName);
+
+        if (existingUser != null)
+        {
+            ModelState.AddModelError(
+                nameof(model.UserName),
+                "Bu kullanıcı adı zaten kullanılıyor. Lütfen başka bir kullanıcı adı seçin."
+            );
+
+            return View(model);
+        }
+
         const string memberRole = "Member";
 
         // MEMBER ROLÜNÜ KONTROL ET
@@ -96,7 +113,8 @@ public class AccountController : Controller
         // YENİ KULLANICI OLUŞTUR
         var user = new ApplicationUser
         {
-            UserName = email,
+            DisplayName = displayName,
+            UserName = userName,
             Email = email,
             EmailConfirmed = false
         };
@@ -110,10 +128,27 @@ public class AccountController : Controller
         {
             foreach (var error in createResult.Errors)
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    error.Description
-                );
+                if (error.Code == "DuplicateUserName")
+                {
+                    ModelState.AddModelError(
+                        nameof(model.UserName),
+                        "Bu kullanıcı adı zaten kullanılıyor."
+                    );
+                }
+                else if (error.Code == "DuplicateEmail")
+                {
+                    ModelState.AddModelError(
+                        nameof(model.Email),
+                        "Bu e-posta adresi zaten kayıtlı."
+                    );
+                }
+                else
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        error.Description
+                    );
+                }
             }
 
             return View(model);

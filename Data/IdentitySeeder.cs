@@ -18,11 +18,19 @@ public static class IdentitySeeder
         var adminPassword =
             configuration["AdminAccount:Password"];
         
+        var adminUserName =
+            configuration["AdminAccount:UserName"]?.Trim();
+        
+        var adminDisplayName =
+            configuration["AdminAccount:DisplayName"]?.Trim();
+        
         if (string.IsNullOrWhiteSpace(adminEmail) ||
-            string.IsNullOrWhiteSpace(adminPassword))
+            string.IsNullOrWhiteSpace(adminPassword) ||
+            string.IsNullOrWhiteSpace(adminUserName) ||
+            string.IsNullOrWhiteSpace(adminDisplayName))
         {
             throw new InvalidOperationException(
-                "Admin e-posta ve parola bilgileri ayarlanmamış."
+                "Admin hesap bilgileri eksik."
             );
         }
 
@@ -74,12 +82,25 @@ public static class IdentitySeeder
         var adminUser =
             await userManager.FindByEmailAsync(adminEmail);
         
+        // Kullanıcı adı başka bir hesaba ait mi?
+        var usernameOwner =
+            await userManager.FindByNameAsync(adminUserName);
+        
+        if (usernameOwner != null &&
+            (adminUser == null || usernameOwner.Id != adminUser.Id))
+        {
+            throw new InvalidOperationException(
+                "Admin kullanıcı adı başka bir hesap tarafından kullanılıyor."
+            );
+        }
+
         // Kullanıcı yoksa oluştur
         if (adminUser == null)
         {
             adminUser = new ApplicationUser
             {
-                UserName = adminEmail,
+                UserName = adminUserName,
+                DisplayName = adminDisplayName,
                 Email = adminEmail,
                 EmailConfirmed = true
             };
@@ -95,6 +116,43 @@ public static class IdentitySeeder
                     "Admin hesabı oluşturulamadı: " +
                     string.Join("; ",
                         userResult.Errors.Select(e => e.Description))
+                );
+            }
+        }
+
+        // Kullanıcı adını güncelle
+        if (adminUser.UserName != adminUserName)
+        {
+            var usernameResult =
+                await userManager.SetUserNameAsync(
+                    adminUser,
+                    adminUserName
+                );
+            
+            if (!usernameResult.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    "Admin kullanıcı adı güncellenemedi: " +
+                    string.Join("; ",
+                        usernameResult.Errors.Select(e => e.Description))
+                );
+            }
+        }
+
+        // ADMIN GÖRÜNEN ADINI GÜNCELLE
+        if (adminUser.DisplayName != adminUserName)
+        {
+            adminUser.DisplayName = adminDisplayName;
+
+            var displayNameResult =
+                await userManager.UpdateAsync(adminUser);
+            
+            if (!displayNameResult.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    "Admin görünen adı güncellenemedi: " +
+                    string.Join("; ",
+                        displayNameResult.Errors.Select(e => e.Description))
                 );
             }
         }

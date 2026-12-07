@@ -1,5 +1,6 @@
 using BlogMVC.Areas.Admin.Models;
 using BlogMVC.Models;
+using BlogMVC.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -13,10 +14,15 @@ public class UsersController : Controller
 {
     private readonly UserManager<ApplicationUser> _userManager;
 
+    private readonly BlogDbContext _context;
+
     public UsersController(
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager,
+        BlogDbContext context)
     {
         _userManager = userManager;
+
+        _context = context;
     }
 
     // GET: /Admin/Users
@@ -98,5 +104,73 @@ public class UsersController : Controller
         };
 
         return View(model);
+    }
+
+    // POST: /Admin/Users/Delete
+    // Kullanıcı hesabını sil
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(string id)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            return BadRequest();
+        }
+
+        var user = await _userManager.FindByIdAsync(id);
+
+        if (user == null)
+        {
+            TempData["ErrorMessage"] =
+                "Kullanıcı bulunamadı.";
+            
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Kendi Admin hesabımızı silemeyelim
+        if (user.Id == _userManager.GetUserId(User))
+        {
+            TempData["ErrorMessage"] =
+                "Kendi hesabınızı bu bölümden silemezsiniz.";
+            
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Admin hesaplarının silinmesini engelle
+        if (await _userManager.IsInRoleAsync(user, "Admin"))
+        {
+            TempData["ErrorMessage"] =
+                "Admin hesapları bu bölümden silinemez.";
+            
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Yorum yazmış kullanıcıların silinmesini engelle
+        var hasComments = await _context.BlogComments
+            .AnyAsync(c => c.UserId == user.Id);
+        
+        if (hasComments)
+        {
+            TempData["ErrorMessage"] =
+                "Bu kullanıcının yorumları bulunduğu için hesap silinemiyor.";
+            
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Identity üzerinden kullanıcıyı sil
+        var result = await _userManager.DeleteAsync(user);
+
+        if (!result.Succeeded)
+        {
+            TempData["ErrorMessage"] =
+                "Kullanıcı hesabı silinemedi.";
+            
+            return RedirectToAction(nameof(Index));
+        }
+
+        TempData["SuccessMessage"] =
+            $"{user.Email} hesabı başarıyla silindi.";
+        
+        return RedirectToAction(nameof(Index));
     }
 }
