@@ -1,0 +1,116 @@
+@model BlogMVC.Areas.Admin.Models.UserManagementViewModel
+
+@{
+    ViewData["Title"] = "Kullanıcı Yönetimi";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Kullanıcı Yönetimi</h2>
+    <p class="text-muted mb-0">
+        Kayıtlı kullanıcıları ve hesap durumlarını buradan görüntüleyebilirsiniz.
+    </p>
+</div>
+
+<!-- KULLANICI SAYISI -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-4">
+        <h6 class="text-muted">Toplam Listelenen Kullanıcı</h6>
+
+        <h2 class="fw-bold text-primary mb-0">
+            @Model.Users.Count
+        </h2>
+    </div>
+</div>
+
+<!-- KULLANICI LİSTESİ -->
+<div class="card shadow-sm border-0">
+
+    <div class="card-header bg-white p-3">
+        <h5 class="mb-0">Kayıtlı Kullanıcılar</h5>
+    </div>
+
+    <div class="card-body">
+
+        @if (Model.Users.Count == 0)
+        {
+            <p class="text-muted text-center my-3">
+                Henüz Kayıtlı kullanıcı bulunmuyor.
+            </p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Kullanıcı Adı</th>
+                            <th>E-posta</th>
+                            <th>Rol</th>
+                            <th>E-posta Durumu</th>
+                            <th>Kayıt Tarihi (UTC)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var user in Model.Users)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@user.UserName</strong>
+                                </td>
+
+                                <td>
+                                    @user.Email
+                                </td>
+
+                                <td>
+                                    @if (user.Roles.Count > 0)
+                                    {
+                                        @string.Join(", ", user.Roles)
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            Rol atanmamış
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (user.EmailConfirmed)
+                                    {
+                                        <span class="badge bg-success">
+                                            Doğrulandı
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            Doğrulanmadı
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (user.CreatedAt.HasValue)
+                                    {
+                                        @user.CreatedAt.Value.ToString("dd.MM.yyyy HH:mm")
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            Bilinmiyor
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+        }
+        
+    </div>
+</div>

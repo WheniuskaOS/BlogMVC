@@ -51,7 +51,7 @@ public class DashboardController : Controller
             RecentMembers = await (
                 from user in _context.Users.AsNoTracking()
                 join userRole in _context.UserRoles
-                    on user.Id equals userRole.RoleId
+                    on user.Id equals userRole.UserId
                 join role in _context.Roles
                     on userRole.RoleId equals role.Id
                 where role.Name == "Member"
