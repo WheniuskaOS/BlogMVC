@@ -49,6 +49,7 @@
                             <th>Rol</th>
                             <th>E-posta Durumu</th>
                             <th>Kayıt Tarihi (UTC)</th>
+                            <th>İşlemler</th>
                         </tr>
                     </thead>
 
@@ -103,6 +104,16 @@
                                             Bilinmiyor
                                         </span>
                                     }
+                                </td>
+
+                                <td>
+                                    <a asp-area="Admin"
+                                       asp-controller="Users"
+                                       asp-action="Details"
+                                       asp-route-id="@user.Id"
+                                       class="btn btn-sm btn-primary">
+                                        Detayları Görüntüle
+                                    </a>
                                 </td>
                             </tr>
                         }

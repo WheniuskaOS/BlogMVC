@@ -54,4 +54,49 @@ public class UsersController : Controller
 
         return View(model);
     }
+
+    // GET: /Admin/Users/Details/{id}
+    // Kullanıcı detaylarını görüntüle
+    [HttpGet]
+    public async Task<IActionResult> Details(string id)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            return BadRequest();
+        }
+
+        // Kullanıcıyı kimliğine göre bul
+        var user = await _userManager.FindByIdAsync(id);
+
+        if (user == null)
+        {
+            return NotFound();
+        }
+
+        // Kullanıcının rollerini getir
+        var roles = await _userManager.GetRolesAsync(user);
+
+        // Kullanıcı detaylarını hazırla
+        var model = new UserDetailsViewModel
+        {
+            Id = user.Id,
+            UserName = user.UserName,
+            Email = user.Email,
+            PhoneNumber = user.PhoneNumber,
+
+            EmailConfirmed = user.EmailConfirmed,
+            PhoneNumberConfirmed = user.PhoneNumberConfirmed,
+
+            TwoFactorEnabled = user.TwoFactorEnabled,
+            LockoutEnabled = user.LockoutEnabled,
+            IsLockedOut = await _userManager.IsLockedOutAsync(user),
+            AccessFailedCount = user.AccessFailedCount,
+            LockoutEnd = user.LockoutEnd,
+
+            CreatedAt = user.CreatedAt,
+            Roles = roles.ToList()
+        };
+
+        return View(model);
+    }
 }

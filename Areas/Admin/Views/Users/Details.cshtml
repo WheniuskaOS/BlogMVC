@@ -1,0 +1,218 @@
+@model BlogMVC.Areas.Admin.Models.UserDetailsViewModel
+
+@{
+    ViewData["Title"] = "Kullanıcı Detayları";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+
+    <div>
+        <h2 class="fw-bold">Kullanıcı Detayları</h2>
+        <p class="text-muted mb-0">
+            Kullanıcı hesabına ait bilgileri görüntüleyin.
+        </p>
+    </div>
+
+    <a asp-area="Admin"
+       asp-controller="Users"
+       asp-action="Index"
+       class="btn btn-outline-secondary">
+        Kullanıcı Listesine Dön
+    </a>
+
+</div>
+
+<!-- HESAP BİLGİLERİ -->
+<div class="card shadow-sm border-0 mb-4">
+
+    <div class="card-header bg-white p-3">
+        <h5 class="mb-0">Hesap Bilgileri</h5>
+    </div>
+
+    <div class="card-body">
+
+        <div class="row g-4">
+
+            <div class="col-md-6">
+                <small class="text-muted">Kullanıcı Kimliği</small>
+                <p class="fw-semibold text-break">@Model.Id</p>
+            </div>
+
+            <div class="col-md-6">
+                <small class="text-muted">Kullanıcı Adı</small>
+                <p class="fw-semibold">@(Model.UserName ?? "Belirtilmemiş")</p>
+            </div>
+
+            <div class="col-md-6">
+                <small class="text-muted">E-posta</small>
+                <p class="fw-semibold">@(Model.Email ?? "Belirtilmemiş")</p>
+            </div>
+
+            <div class="col-md-6">
+                <small class="text-muted">Telefon Numarası</small>
+                <p class="fw-semibold">@(Model.PhoneNumber ?? "Belirtilmemiş")</p>
+            </div>
+
+            <div class="col-md-6">
+                <small class="text-muted">Kayıt Tarihi (UTC)</small>
+
+                <p class="fw-semibold">
+                    @if (Model.CreatedAt.HasValue)
+                    {
+                        @Model.CreatedAt.Value.ToString("dd.MM.yyyy HH:mm")
+                    }
+                    else
+                    {
+                        <span class="text-muted">Bilinmiyor</span>
+                    }
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- DOĞRULAMA DURUMLARI -->
+<div class="card shadow-sm border-0 mb-4">
+
+    <div class="card-header bg-white p-3">
+        <h5 class="mb-0">Doğrulama Durumları</h5>
+    </div>
+
+    <div class="card-body">
+
+        <div class="row g-3">
+
+            <div class="colmd-6">
+                <p class="mb-2">E-posta Doğrulaması</p>
+
+                @if (Model.EmailConfirmed)
+                {
+                    <span class="badge bg-success">Doğrulandı</span>
+                }
+                else
+                {
+                    <span class="badge bg-warning text-dark">Doğrulanmadı</span>
+                }
+            </div>
+
+            <div class="col-md-6">
+                <p class="mb-2">Telefon Doğrulaması</p>
+
+                @if (Model.PhoneNumberConfirmed)
+                {
+                    <span class="badge bg-success">Doğrulandı</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Doğrulanmadı</span>
+                }
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- ROL BİLGİLERİ -->
+<div class="card shadow-sm border-0 mb-4">
+
+    <div class="card-header bg-white p-3">
+        <h5 class="mb-0">Kullanıcı Rolleri</h5>
+    </div>
+
+    <div class="card-body">
+
+        @if (Model.Roles.Count > 0)
+        {
+            <div class="d-flex flex-wrap gap-2">
+
+                @foreach (var role in Model.Roles)
+                {
+                    <span class="badge bg-primary fs-6">
+                        @role
+                    </span>
+                }
+
+            </div>
+        }
+        else
+        {
+            <p class="text-muted mb-0">
+                Kullanıcıya henüz bir rol atanmamış.
+            </p>
+        }
+
+    </div>
+</div>
+
+<!-- GÜVENLİK BİLGİLERİ -->
+<div class="card shadow-sm border-0">
+
+    <div class="card-header bg-white p-3">
+        <h5 class="mb-0">Hesap Güvenliği</h5>
+    </div>
+
+    <div class="card-body">
+
+        <div class="row g-4">
+
+            <div class="col-md-6">
+                <small class="text-muted">İki Aşamalı Doğrulama</small>
+
+                <p class="fw-semibold">
+                    @(Model.TwoFactorEnabled ? "Etkin" : "Devre Dışı")
+                </p>
+            </div>
+
+            <div class="col-md-6">
+                <small class="text-muted">Hesap Kilitleme Özelliği</small>
+
+                <p class="fw-semibold">
+                    @(Model.LockoutEnabled ? "Etkin" : "Devre Dışı")
+                </p>
+            </div>
+
+            <div class="col-md-6">
+                <small class="text-muted">Hesap Durumu</small>
+
+                <p>
+                    @if (Model.IsLockedOut)
+                    {
+                        <span class="badge bg-danger">Kilitli</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">Aktif</span>
+                    }
+                </p>
+            </div>
+
+            <div class="col-md-6">
+                <small class="text-muted">Başarısız Giriş Denemesi</small>
+
+                <p class="fw-semibold">
+                    @Model.AccessFailedCount
+                </p>
+            </div>
+
+            <div class="col-md-6">
+                <small class="text-muted">Kilitlenme Bitiş Zamanı</small>
+
+                <p class="fw-semibold">
+                    @if (Model.IsLockedOut && Model.LockoutEnd.HasValue)
+                    {
+                        @Model.LockoutEnd.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                    }
+                    else
+                    {
+                        <span class="text-muted">Kilitli değil</span>
+                    }
+                </p>
+            </div>
+
+        </div>
+        
+    </div>
+</div>
