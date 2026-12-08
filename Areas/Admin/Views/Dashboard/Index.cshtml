@@ -254,7 +254,7 @@
 
                     <thead>
                         <tr>
-                            <th>Kullanıcı Adı</th>
+                            <th>Görünen Ad</th>
                             <th>E-posta</th>
                             <th>Kayıt Tarihi (UTC)</th>
                         </tr>
@@ -263,9 +263,16 @@
                     <tbody>
                         @foreach (var member in Model.RecentMembers)
                         {
+                            var displayName = member.DisplayName;
+                            var userName = member.UserName;
+
+                            var memberDisplayName = string.IsNullOrWhiteSpace(displayName)
+                                ? userName ?? "Üye"
+                                : displayName;
+
                             <tr>
                                 <td>
-                                    @member.UserName
+                                    @memberDisplayName
                                 </td>
 
                                 <td>
