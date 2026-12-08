@@ -46,11 +46,18 @@
                     <tbody>
                         @foreach (var comment in Model)
                         {
+                            var displayName = comment.User?.DisplayName;
+                            var userName = comment.User?.UserName;
+
+                            var commentAuthor = string.IsNullOrWhiteSpace(displayName)
+                                ? userName ?? "Üye"
+                                : displayName;
+
                             <tr>
                                 <td>@comment.Id</td>
 
                                 <td>
-                                    @comment.User.UserName
+                                    @commentAuthor
                                 </td>
 
                                 <td>
