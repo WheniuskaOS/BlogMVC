@@ -42,16 +42,13 @@ public class CommentsController : Controller
         
         if (comment == null)
         {
-            return NotFound();
+            return NotFound(new { success = false, message = "Silinecek yorum bulunamadı." });
         }
 
         _context.BlogComments.Remove(comment);
-
         await _context.SaveChangesAsync();
-
-        TempData["SuccessMessage"] =
-            "Yorum başarıyla silindi.";
         
-        return RedirectToAction(nameof(Index));
+        // Sayfa yenilemek yerine JS'in okuyabileceği JSON verisi dönüyoruz
+        return Ok(new { success = true, message = "Yorum başarıyla silindi." });
     }
 }

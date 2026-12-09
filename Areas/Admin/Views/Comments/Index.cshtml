@@ -11,12 +11,11 @@
     </p>
 </div>
 
-@if (TempData["SuccessMessage"] is string message)
-{
-    <div class="alert alert-success" role="alert">
-        @message
-    </div>
-}
+<!-- JavaScript ile dinamik bildirim göstereceğimiz alan -->
+<div id="alert-container"></div>
+
+<!-- JS'in okuyacağı tekil CSRF güvenlik token'ı -->
+@Html.AntiForgeryToken()
 
 <div class="card shadow-sm border-0">
     <div class="card-body">
@@ -29,9 +28,8 @@
         }
         else
         {
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-
+            <div class="table-responsive" id="comments-table-wrapper">
+                <table class="table table-hover align-middle" id="comments-table">
                     <thead>
                         <tr>
                             <th>ID</th>
@@ -53,13 +51,10 @@
                                 ? userName ?? "Üye"
                                 : displayName;
 
-                            <tr>
+                            <!-- Her satıra benzersiz ID veriyoruz -->
+                            <tr id="comment-row-@comment.Id">
                                 <td>@comment.Id</td>
-
-                                <td>
-                                    @commentAuthor
-                                </td>
-
+                                <td>@commentAuthor</td>
                                 <td>
                                     <a asp-area=""
                                        asp-controller="Posts"
@@ -69,40 +64,28 @@
                                         @comment.BlogPost.Title
                                     </a>
                                 </td>
-
-                                <td class="text-break"
-                                    style="max-width: 300px; white-space: pre-wrap;">
+                                <td class="text-break" style="max-width: 300px; white-space: pre-wrap;">
                                     @comment.Content
                                 </td>
-
+                                <td>@comment.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
                                 <td>
-                                    @comment.CreatedAt.ToString("dd.MM.yyyy HH:mm")
-                                </td>
-
-                                <td>
-                                    <form asp-area="Admin"
-                                          asp-controller="Comments"
-                                          asp-action="Delete"
-                                          asp-route-id="@comment.Id"
-                                          method="post"
-                                          onsubmit="return confirm('Bu yorumu silmek istediğinize emin misiniz?');">
-
-                                        @Html.AntiForgeryToken()
-
-                                        <button type="submit"
-                                                class="btn btn-sm btn-danger">
-                                            Sil
-                                        </button>
-
-                                    </form>
+                                    <!-- Form yerine data-id taşıyan buton -->
+                                    <button type="button"
+                                            class="btn btn-sm btn-danger btn-delete-comment"
+                                            data-id="@comment.Id">
+                                        Sil
+                                    </button>
                                 </td>
                             </tr>
                         }
                     </tbody>
-
                 </table>
             </div>
         }
         
     </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/admin-comments.js" asp-append-version="true"></script>
+}
