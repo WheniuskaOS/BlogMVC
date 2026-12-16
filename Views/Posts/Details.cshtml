@@ -175,6 +175,11 @@
                                       maxlength="2000"
                                       required
                                       placeholder="Düşüncelerinizi paylaşın..."></textarea>
+                            
+                            <div id="comment-character-count"
+                                 class="form-text text-end">
+                                0 / 2000 karakter
+                            </div>
 
                         </div>
 
@@ -211,3 +216,8 @@
     </section>
     
 </div>
+
+@section Scripts {
+    <script src="~/js/post-comment.js"
+            asp-append-version="true"></script>
+}
