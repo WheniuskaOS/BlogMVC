@@ -62,7 +62,8 @@
               asp-controller="Posts"
               asp-action="Delete"
               asp-route-id="@Model.Id"
-              method="post">
+              method="post"
+              class="js-delete-post-form">
             
             <button type="submit" class="btn btn-danger">
                 <i class="bi bi-trash"></i>
@@ -80,3 +81,8 @@
         
     </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/admin-posts-js"
+            asp-append-version="true"></script>
+}

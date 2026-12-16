@@ -22,14 +22,16 @@
             ← Blog Yazılarına Dön
         </a>
 
-        <a asp-controller="Posts"
+        <a asp-area="Admin"
+           asp-controller="Posts"
            asp-action="Edit"
            asp-route-id="@Model.Id"
            class="btn btn-warning">
             Yazıyı Düzenle
         </a>
 
-        <a asp-controller="Posts"
+        <a asp-area="Admin"
+           asp-controller="Posts"
            asp-action="Delete"
            asp-route-id="@Model.Id"
            class="btn btn-danger">
