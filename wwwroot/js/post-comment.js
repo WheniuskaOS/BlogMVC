@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const characterCounter = document.getElementById("comment-character-count");
 
-    const validationMessage = document.getElementById("comment-validation-mesage");
+    const validationMessage = document.getElementById("comment-validation-message");
 
     if (!commentInput || !characterCounter) {
         return;
